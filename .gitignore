@@ -1,0 +1,16 @@
+.venv/
+signbridge/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# local sqlite db
+signbridge/database.db
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SignBridge — Lessons</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <div class="brand">
+          <div class="brand__logo">SB</div>
+          <div class="brand__text">
+            <div class="brand__name">SignBridge</div>
+            <div class="brand__tag">Lessons (A • B • C)</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a class="nav__link" href="{{ url_for('home') }}">Home</a>
+          <a class="nav__link" href="{{ url_for('lessons_page') }}">Lessons</a>
+          {% if user_id %}
+            <a class="nav__link" href="{{ url_for('practice_page') }}">Practice</a>
+            <a class="nav__link" href="{{ url_for('dashboard_page') }}">Dashboard</a>
+            <form action="{{ url_for('logout') }}" method="post" class="nav__form">
+              <button class="btn btn--ghost" type="submit">Logout</button>
+            </form>
+          {% else %}
+            <a class="btn btn--primary" href="{{ url_for('login_page') }}">Login / Register</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero" style="padding-top:18px">
+        <div class="hero__content">
+          <h1 class="hero__title">Quick lessons for A, B, C</h1>
+          <p class="hero__subtitle">
+            These are simple, beginner-friendly cues. Use them as a guide, then jump into Practice for real-time feedback.
+          </p>
+          <div class="hero__actions">
+            {% if user_id %}
+              <a class="btn btn--primary" href="{{ url_for('practice_page') }}">Start Practice</a>
+            {% else %}
+              <a class="btn btn--primary" href="{{ url_for('login_page') }}">Login to Practice</a>
+            {% endif %}
+            <a class="btn btn--ghost" href="#abc">View Lessons</a>
+          </div>
+        </div>
+        <div class="hero__card card">
+          <div class="card__title">Practice tips</div>
+          <ul class="list">
+            <li><strong>Lighting</strong>: face a light source</li>
+            <li><strong>Framing</strong>: keep full hand visible</li>
+            <li><strong>Steady</strong>: hold the pose for 1–2 seconds</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="abc" class="grid grid--3">
+        <div class="card">
+          <div class="card__title">Lesson A</div>
+          <div class="pill">Goal: <strong>Closed fist</strong></div>
+          <div class="card__hr"></div>
+          <ul class="list">
+            <li>Curl all four fingers into the palm.</li>
+            <li>Thumb rests along the side/front of the fist.</li>
+            <li>Keep knuckles facing the camera.</li>
+          </ul>
+          <div class="card__hr"></div>
+          <p class="muted small">If you’re predicted as B, your fingers are likely too extended.</p>
+          {% if user_id %}
+            <a class="btn btn--primary btn--block" href="{{ url_for('practice_page') }}">Practice A</a>
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <div class="card__title">Lesson B</div>
+          <div class="pill">Goal: <strong>Flat hand</strong></div>
+          <div class="card__hr"></div>
+          <ul class="list">
+            <li>Extend all four fingers straight and together.</li>
+            <li>Fold thumb across the palm (or keep it tucked).</li>
+            <li>Show the palm to the camera.</li>
+          </ul>
+          <div class="card__hr"></div>
+          <p class="muted small">If you’re predicted as A, your fingers are likely too curled.</p>
+          {% if user_id %}
+            <a class="btn btn--primary btn--block" href="{{ url_for('practice_page') }}">Practice B</a>
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <div class="card__title">Lesson C</div>
+          <div class="pill">Goal: <strong>Curved “C”</strong></div>
+          <div class="card__hr"></div>
+          <ul class="list">
+            <li>Curve fingers and thumb to form a “C” shape.</li>
+            <li>Keep the opening visible from the camera’s view.</li>
+            <li>Don’t flatten the hand fully (that can look like B).</li>
+          </ul>
+          <div class="card__hr"></div>
+          <p class="muted small">If you’re predicted as B, add more curve; if A, open the shape.</p>
+          {% if user_id %}
+            <a class="btn btn--primary btn--block" href="{{ url_for('practice_page') }}">Practice C</a>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:18px">
+        <div class="card__title">Next step</div>
+        <p class="muted">
+          Go to Practice and hold each gesture steady until you see a higher confidence score.
+        </p>
+        {% if user_id %}
+          <a class="btn btn--primary" href="{{ url_for('practice_page') }}">Open Practice</a>
+        {% else %}
+          <a class="btn btn--primary" href="{{ url_for('login_page') }}">Login / Register</a>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>
+

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SignBridge — Learn</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <div class="brand">
+          <div class="brand__logo">SB</div>
+          <div class="brand__text">
+            <div class="brand__name">SignBridge</div>
+            <div class="brand__tag">Structured ISL Modules</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a class="nav__link" href="{{ url_for('home') }}">Home</a>
+          <a class="nav__link" href="{{ url_for('learn_page_or_api') }}">Learn</a>
+          {% if user_id %}
+            <a class="nav__link" href="{{ url_for('practice_page') }}">Practice</a>
+            <a class="nav__link" href="{{ url_for('dashboard_page') }}">Dashboard</a>
+            <form action="{{ url_for('logout') }}" method="post" class="nav__form">
+              <button class="btn btn--ghost" type="submit">Logout</button>
+            </form>
+          {% else %}
+            <a class="btn btn--primary" href="{{ url_for('login_page') }}">Login / Register</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero" style="padding-top:18px">
+        <div class="hero__content">
+          <h1 class="hero__title">Learn ISL with structured modules</h1>
+          <p class="hero__subtitle">
+            Choose a category. View gestures. Then practice with your webcam and track progress per category.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--ghost" href="#cats">Browse categories</a>
+            {% if user_id %}
+              <a class="btn btn--primary" href="{{ url_for('practice_page') }}">Open Practice</a>
+            {% endif %}
+          </div>
+          <div class="hero__meta">
+            <div class="pill">Unlocks</div>
+            <div class="pill">Badges</div>
+            <div class="pill">Progress per category</div>
+          </div>
+        </div>
+        <div class="hero__card card">
+          <div class="card__title">How unlocking works</div>
+          <p class="muted small">
+            Finish at least 1 lesson in a category to unlock the next category in the learning path.
+          </p>
+          <div id="badgeRow" class="row row--wrap"></div>
+        </div>
+      </section>
+
+      <section id="cats" class="grid grid--3">
+        <div class="card">
+          <div class="card__title">Loading…</div>
+          <p class="muted">Fetching categories.</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      async function fetchJson(url) {
+        const res = await fetch(url);
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+        return json;
+      }
+
+      function escapeHtml(s) {
+        return String(s || "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function cardHtml(c, unlocked, pct) {
+        const locked = !unlocked;
+        const href = locked ? "#" : `/lesson?category=${encodeURIComponent(c.id)}`;
+        return `
+          <a class="card cat ${locked ? "cat--locked" : ""}" href="${href}" ${locked ? 'aria-disabled="true"' : ""}>
+            <div class="cat__top">
+              <div class="cat__icon">${escapeHtml(c.icon)}</div>
+              <div class="cat__title">${escapeHtml(c.name)}</div>
+            </div>
+            <div class="cat__meta">
+              <div class="pill">${locked ? "Locked" : "Unlocked"}</div>
+              <div class="pill">Progress: <strong>${pct}%</strong></div>
+            </div>
+            <div class="progress"><div class="progress__bar" style="width:${pct}%"></div></div>
+            ${locked ? '<div class="muted small" style="margin-top:10px">Complete previous category to unlock.</div>' : ""}
+          </a>
+        `;
+      }
+
+      async function load() {
+        const cats = await fetchJson("/learn?format=json");
+
+        let unlocked = [];
+        let perCat = {};
+        try {
+          const p = await fetchJson("/progress");
+          unlocked = JSON.parse(p.unlocked_categories || "[]");
+          perCat = JSON.parse(p.accuracy_per_category || "{}");
+          const badges = JSON.parse(p.badges || "[]");
+          const badgeRow = document.getElementById("badgeRow");
+          if (badgeRow) {
+            badgeRow.innerHTML = badges.length
+              ? badges.map((b) => `<div class="pill">🏅 <strong>${escapeHtml(b)}</strong></div>`).join("")
+              : `<div class="muted small">No badges yet — start practicing!</div>`;
+          }
+        } catch {
+          // not logged-in; keep locked state as false for view-only
+        }
+
+        const wrap = document.getElementById("cats");
+        wrap.innerHTML = cats.categories
+          .map((c) => {
+            const u = unlocked.length ? unlocked.includes(c.id) : true;
+            const s = perCat[c.id] || {};
+            const pct = Math.max(0, Math.min(100, Math.round(Number(s.accuracy || 0))));
+            return cardHtml(c, u, pct);
+          })
+          .join("");
+      }
+
+      load().catch(() => {
+        const wrap = document.getElementById("cats");
+        wrap.innerHTML = `<div class="card"><div class="card__title">Couldn’t load</div><p class="muted">Try again.</p></div>`;
+      });
+    </script>
+  </body>
+</html>
+

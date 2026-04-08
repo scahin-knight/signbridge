@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SignBridge — Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <div class="brand">
+          <div class="brand__logo">SB</div>
+          <div class="brand__text">
+            <div class="brand__name">SignBridge</div>
+            <div class="brand__tag">Login / Register</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a class="nav__link" href="{{ url_for('home') }}">Home</a>
+          <a class="nav__link" href="{{ url_for('learn_page_or_api') }}">Learn</a>
+          <a class="nav__link" href="{{ url_for('lessons_page') }}">Lessons</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="auth grid grid--2">
+        <div class="card">
+          <div class="card__title">Login</div>
+          <form id="loginForm" class="form">
+            <label class="label">
+              <span>Email</span>
+              <input class="input" type="email" name="email" autocomplete="email" required />
+            </label>
+            <label class="label">
+              <span>Password</span>
+              <input class="input" type="password" name="password" autocomplete="current-password" required />
+            </label>
+            <button class="btn btn--primary btn--block" type="submit">Login</button>
+            <div id="loginMsg" class="form__msg" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card__title">Register</div>
+          <form id="registerForm" class="form">
+            <label class="label">
+              <span>Username</span>
+              <input class="input" type="text" name="username" autocomplete="username" required />
+            </label>
+            <label class="label">
+              <span>Email</span>
+              <input class="input" type="email" name="email" autocomplete="email" required />
+            </label>
+            <label class="label">
+              <span>Password</span>
+              <input class="input" type="password" name="password" autocomplete="new-password" minlength="6" required />
+            </label>
+            <button class="btn btn--primary btn--block" type="submit">Create Account</button>
+            <div id="registerMsg" class="form__msg" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card__title">Tip</div>
+        <p class="muted">
+          Use good lighting and keep your hand inside the camera frame for better tracking.
+        </p>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>

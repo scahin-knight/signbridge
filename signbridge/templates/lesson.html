@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SignBridge — Lesson</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <div class="brand">
+          <div class="brand__logo">SB</div>
+          <div class="brand__text">
+            <div class="brand__name">SignBridge</div>
+            <div class="brand__tag">Lesson</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a class="nav__link" href="{{ url_for('home') }}">Home</a>
+          <a class="nav__link" href="{{ url_for('learn_page_or_api') }}">Learn</a>
+          {% if user_id %}
+            <a class="nav__link" href="{{ url_for('practice_page', category=category) }}">Practice</a>
+            <a class="nav__link" href="{{ url_for('dashboard_page') }}">Dashboard</a>
+            <form action="{{ url_for('logout') }}" method="post" class="nav__form">
+              <button class="btn btn--ghost" type="submit">Logout</button>
+            </form>
+          {% else %}
+            <a class="btn btn--primary" href="{{ url_for('login_page') }}">Login / Register</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <div class="row row--between row--wrap">
+          <div>
+            <div class="card__title">Category: <span id="catName">{{ category }}</span></div>
+            <div class="muted small">Tap a gesture to view a reference placeholder, then practice it.</div>
+          </div>
+          {% if user_id %}
+            <a id="startPractice" class="btn btn--primary" href="{{ url_for('practice_page', category=category) }}">Start Practice</a>
+          {% endif %}
+        </div>
+      </section>
+
+      <section id="sentenceModule" class="card" style="display:none">
+        <div class="card__title">Sentence Builder (ISL Structure)</div>
+        <p class="muted">
+          Build a simple sentence using <strong>Subject + Object + Action</strong>.
+          A common ISL-friendly structure is <strong>Subject → Object → Verb(Action)</strong>.
+        </p>
+        <div class="grid grid--3 grid--tight">
+          <label class="label">
+            <span>Subject</span>
+            <select id="sbSubject" class="input">
+              <option>Me</option>
+              <option>You</option>
+              <option>Mother</option>
+              <option>Father</option>
+              <option>Teacher</option>
+              <option>Friend</option>
+            </select>
+          </label>
+          <label class="label">
+            <span>Object</span>
+            <select id="sbObject" class="input">
+              <option>Water</option>
+              <option>Rice</option>
+              <option>Book</option>
+              <option>Milk</option>
+              <option>Exam</option>
+            </select>
+          </label>
+          <label class="label">
+            <span>Action</span>
+            <select id="sbAction" class="input">
+              <option>Want</option>
+              <option>Eat</option>
+              <option>Drink</option>
+              <option>Read</option>
+              <option>Learn</option>
+            </select>
+          </label>
+        </div>
+        <div class="card__hr"></div>
+        <div class="mini">
+          <div class="mini__label">Suggested ISL order</div>
+          <div id="sbOutput" class="mini__value mini__value--small">Me • Water • Want</div>
+        </div>
+      </section>
+
+      <section class="grid grid--3" id="gestureGrid">
+        <div class="card">
+          <div class="card__title">Loading…</div>
+          <p class="muted">Fetching lesson gestures.</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const category = "{{ category }}";
+
+      async function fetchJson(url) {
+        const res = await fetch(url);
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+        return json;
+      }
+
+      function escapeHtml(s) {
+        return String(s || "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function gestureCard(name) {
+        const href = `/practice?category=${encodeURIComponent(category)}&expected=${encodeURIComponent(name)}`;
+        const datasetImg = (window.__images && window.__images[name]) || "";
+        const genImg = `/isl-generated?category=${encodeURIComponent(category)}&gesture=${encodeURIComponent(name)}`;
+        const img = datasetImg || genImg;
+        const clue = (window.__clues && window.__clues[name]) || null;
+        const goal = clue && clue.goal ? clue.goal : "Handshape";
+        const steps = clue && clue.steps ? clue.steps : [];
+        return `
+          <div class="card gesture">
+            <div class="gesture__top">
+              <div class="gesture__name">${escapeHtml(name)}</div>
+              <button class="btn btn--ghost btn--small" type="button" onclick="toggleText(this)">Text: On</button>
+            </div>
+            <div class="hint">
+              <button class="btn btn--primary btn--block" type="button" onclick="revealHint(this)">Show Hint</button>
+              <img class="gesture__imgImg hint__img" data-src="${img}" alt="ISL gesture hint for ${escapeHtml(name)}" loading="lazy"
+                onerror="this.onerror=null; this.src='/isl-generated?category=' + encodeURIComponent(category) + '&gesture=' + encodeURIComponent('${name}');" />
+            </div>
+            <details class="clue">
+              <summary class="clue__sum">Optional steps</summary>
+              <div class="clue__body">
+                ${steps.length ? `<ul class="list clue__list">${steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul>` : `<div class="muted small">No steps available.</div>`}
+              </div>
+            </details>
+            <div class="muted small hint__label">Label: <strong>${escapeHtml(name)}</strong></div>
+            <a class="btn btn--primary btn--block" href="${href}">Start Practice</a>
+          </div>
+        `;
+      }
+
+      function wireSentenceBuilder() {
+        const mod = document.getElementById("sentenceModule");
+        if (category !== "sentence_formation" || !mod) return;
+        mod.style.display = "block";
+        const out = document.getElementById("sbOutput");
+        const s = document.getElementById("sbSubject");
+        const o = document.getElementById("sbObject");
+        const a = document.getElementById("sbAction");
+        const update = () => (out.textContent = `${s.value} • ${o.value} • ${a.value}`);
+        s.addEventListener("change", update);
+        o.addEventListener("change", update);
+        a.addEventListener("change", update);
+        update();
+      }
+
+      async function load() {
+        const data = await fetchJson(`/lesson/${encodeURIComponent(category)}?format=json`);
+        const grid = document.getElementById("gestureGrid");
+        const gestures = (data.gestures || []).map((g) => (typeof g === "string" ? g : g.name));
+        window.__clues = data.clues || {};
+        window.__images = {};
+        (data.gestures || []).forEach((g) => {
+          if (g && typeof g === "object" && g.name) {
+            window.__images[g.name] = `/static/isl_images/${g.image}`; // dataset path
+          }
+        });
+        grid.innerHTML = gestures.map(gestureCard).join("");
+        wireSentenceBuilder();
+      }
+
+      function revealHint(btn) {
+        const wrap = btn.closest(".hint");
+        const img = wrap.querySelector(".hint__img");
+        if (!img.src) img.src = img.getAttribute("data-src");
+        wrap.classList.add("hint--shown");
+        btn.remove();
+      }
+
+      function toggleText(btn) {
+        const card = btn.closest(".gesture");
+        const label = card.querySelector(".hint__label");
+        const on = !label.classList.contains("is-hidden");
+        if (on) {
+          label.classList.add("is-hidden");
+          btn.textContent = "Text: Off";
+        } else {
+          label.classList.remove("is-hidden");
+          btn.textContent = "Text: On";
+        }
+      }
+
+      load().catch(() => {
+        const grid = document.getElementById("gestureGrid");
+        grid.innerHTML = `<div class="card"><div class="card__title">Couldn’t load</div><p class="muted">Try again.</p></div>`;
+      });
+    </script>
+  </body>
+</html>
+

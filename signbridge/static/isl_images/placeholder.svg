@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#22c55e" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+  <rect x="20" y="20" rx="28" ry="28" width="860" height="480" fill="rgba(17,28,54,0.92)" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+  <rect x="44" y="44" rx="22" ry="22" width="812" height="86" fill="url(#g)" opacity="0.22" />
+  <text x="70" y="98" font-family="Segoe UI, Arial, sans-serif" font-size="34" fill="#e5e7eb" font-weight="800">ISL Hint</text>
+  <text x="70" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#a7b0c0">Image missing  add dataset in static/isl_images/</text>
+  <rect x="60" y="190" rx="26" ry="26" width="780" height="260" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.14)" stroke-dasharray="8 10" stroke-width="2"/>
+  <text x="450" y="330" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="86" fill="#e5e7eb">=</text>
+</svg>
+

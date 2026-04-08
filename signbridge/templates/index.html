@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SignBridge — ISL Learning Companion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <div class="brand">
+          <div class="brand__logo">SB</div>
+          <div class="brand__text">
+            <div class="brand__name">SignBridge</div>
+            <div class="brand__tag">Real-Time ISL Learning Companion</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a class="nav__link" href="{{ url_for('home') }}">Home</a>
+          <a class="nav__link" href="{{ url_for('learn_page_or_api') }}">Learn</a>
+          <a class="nav__link" href="{{ url_for('lessons_page') }}">Lessons</a>
+          {% if user_id %}
+            <a class="nav__link" href="{{ url_for('practice_page') }}">Practice</a>
+            <a class="nav__link" href="{{ url_for('dashboard_page') }}">Dashboard</a>
+            <form action="{{ url_for('logout') }}" method="post" class="nav__form">
+              <button class="btn btn--ghost" type="submit">Logout</button>
+            </form>
+          {% else %}
+            <a class="btn btn--primary" href="{{ url_for('login_page') }}">Login / Register</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="hero__content">
+          <h1 class="hero__title">Learn Indian Sign Language with instant feedback.</h1>
+          <p class="hero__subtitle">
+            Use your webcam. Get real-time hand tracking. Practice A, B, C with confidence scores and gamified progress.
+          </p>
+          <div class="hero__actions">
+            {% if user_id %}
+              <a class="btn btn--primary" href="{{ url_for('practice_page') }}">Start Practice</a>
+              <a class="btn btn--ghost" href="{{ url_for('dashboard_page') }}">View Dashboard</a>
+            {% else %}
+              <a class="btn btn--primary" href="{{ url_for('login_page') }}">Get Started</a>
+              <a class="btn btn--ghost" href="{{ url_for('lessons_page') }}">View Lessons</a>
+              <a class="btn btn--ghost" href="#how">How it works</a>
+            {% endif %}
+          </div>
+          <div class="hero__meta">
+            <div class="pill">Free</div>
+            <div class="pill">Browser-based</div>
+            <div class="pill">Hackathon-ready</div>
+          </div>
+        </div>
+        <div class="hero__card card">
+          <div class="card__title">What you’ll get</div>
+          <ul class="list">
+            <li><strong>Real-time</strong> hand landmark tracking</li>
+            <li><strong>Instant</strong> Correct/Incorrect + suggestions</li>
+            <li><strong>Gamified</strong> points, levels, progress</li>
+            <li><strong>Dashboard</strong> score + accuracy</li>
+          </ul>
+          {% if not user_id %}
+            <a class="btn btn--primary btn--block" href="{{ url_for('login_page') }}">Create an account</a>
+          {% endif %}
+        </div>
+      </section>
+
+      <section id="how" class="grid grid--3">
+        <div class="card">
+          <div class="card__title">1) Turn on webcam</div>
+          <p class="muted">Practice page uses MediaPipe Hands to track your hand landmarks in real-time.</p>
+        </div>
+        <div class="card">
+          <div class="card__title">2) Make a gesture</div>
+          <p class="muted">Try A, B, or C. You’ll see the predicted gesture and confidence score.</p>
+        </div>
+        <div class="card">
+          <div class="card__title">3) Earn points</div>
+          <p class="muted">Correct answers add points and improve your accuracy. Check progress in the dashboard.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <div class="muted">SignBridge • Built with Flask + Vanilla JS + MediaPipe</div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SignBridge — Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <div class="brand">
+          <div class="brand__logo">SB</div>
+          <div class="brand__text">
+            <div class="brand__name">SignBridge</div>
+            <div class="brand__tag">Dashboard</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a class="nav__link" href="{{ url_for('home') }}">Home</a>
+          <a class="nav__link" href="{{ url_for('learn_page_or_api') }}">Learn</a>
+          <a class="nav__link" href="{{ url_for('lessons_page') }}">Lessons</a>
+          <a class="nav__link" href="{{ url_for('practice_page') }}">Practice</a>
+          <form action="{{ url_for('logout') }}" method="post" class="nav__form">
+            <button class="btn btn--ghost" type="submit">Logout</button>
+          </form>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="grid grid--3">
+        <div class="card">
+          <div class="card__title">Total Score</div>
+          <div class="big" id="dScore">0</div>
+          <div class="muted small">Earn points by getting gestures correct.</div>
+        </div>
+        <div class="card">
+          <div class="card__title">Level</div>
+          <div class="big" id="dLevel">Beginner</div>
+          <div class="muted small">Beginner → Intermediate at 200 points.</div>
+        </div>
+        <div class="card">
+          <div class="card__title">Accuracy</div>
+          <div class="big" id="dAccuracy">0%</div>
+          <div class="muted small">Correct attempts / total attempts.</div>
+        </div>
+      </section>
+
+      <section class="grid grid--2">
+        <div class="card">
+          <div class="card__title">Practice Stats</div>
+          <div class="grid grid--2 grid--tight">
+            <div class="mini">
+              <div class="mini__label">Completed Lessons</div>
+              <div class="mini__value" id="dLessons">0</div>
+            </div>
+            <div class="mini">
+              <div class="mini__label">Attempts</div>
+              <div class="mini__value" id="dAttempts">0</div>
+            </div>
+            <div class="mini">
+              <div class="mini__label">Correct</div>
+              <div class="mini__value" id="dCorrect">0</div>
+            </div>
+            <div class="mini">
+              <div class="mini__label">Progress to Next Level</div>
+              <div class="mini__value" id="dProgress">0%</div>
+            </div>
+          </div>
+          <div class="progress">
+            <div class="progress__bar" id="dProgressBar" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__title">Leaderboard (Top 10)</div>
+          <div id="leaderboard" class="table" role="table" aria-label="Leaderboard"></div>
+          <div class="muted small">Scores are stored locally in SQLite.</div>
+        </div>
+      </section>
+
+      <section class="grid grid--2" style="margin-top:18px">
+        <div class="card">
+          <div class="card__title">Badges & Unlocks</div>
+          <div class="mini">
+            <div class="mini__label">Badges</div>
+            <div id="dBadges" class="row row--wrap" style="margin-top:10px"></div>
+          </div>
+          <div class="card__hr"></div>
+          <div class="mini">
+            <div class="mini__label">Unlocked Categories</div>
+            <div id="dUnlocked" class="row row--wrap" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__title">Per-Category Progress</div>
+          <div id="categoryTable" class="table table--wide" role="table" aria-label="Category Progress"></div>
+          <div class="muted small">Accuracy and lessons are tracked per category as you practice.</div>
+        </div>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+  </body>
+</html>

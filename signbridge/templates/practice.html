@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SignBridge — Practice</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <div class="brand">
+          <div class="brand__logo">SB</div>
+          <div class="brand__text">
+            <div class="brand__name">SignBridge</div>
+            <div class="brand__tag">Practice (A • B • C)</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a class="nav__link" href="{{ url_for('home') }}">Home</a>
+          <a class="nav__link" href="{{ url_for('learn_page_or_api') }}">Learn</a>
+          <a class="nav__link" href="{{ url_for('lessons_page') }}">Lessons</a>
+          <a class="nav__link" href="{{ url_for('dashboard_page') }}">Dashboard</a>
+          <form action="{{ url_for('logout') }}" method="post" class="nav__form">
+            <button class="btn btn--ghost" type="submit">Logout</button>
+          </form>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="grid grid--2">
+        <div class="card">
+          <div class="card__title">Live Camera</div>
+          <div class="camera">
+            <video id="video" class="camera__video" playsinline></video>
+            <canvas id="overlay" class="camera__overlay" aria-hidden="true"></canvas>
+          </div>
+          <div class="row row--between row--wrap">
+            <div class="pill">Category: <strong id="categoryName">Alphabets</strong></div>
+            <div class="pill">Target: <strong id="expectedGesture">A</strong></div>
+            <div class="pill">Timer: <strong id="timer">15</strong>s</div>
+            <div class="pill">Confidence: <strong id="confidence">0.00</strong></div>
+          </div>
+          <div id="status" class="status" role="status" aria-live="polite">Allow camera access to begin.</div>
+          <div class="row row--wrap">
+            <button id="btnStart" class="btn btn--primary">Start</button>
+            <button id="btnPrev" class="btn btn--ghost">Previous</button>
+            <button id="btnNext" class="btn btn--ghost" disabled>Next Gesture</button>
+            <button id="btnMute" class="btn btn--ghost" aria-pressed="false">Sound: On</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__title">Feedback</div>
+          <div class="ref">
+            <div class="row row--between row--wrap" style="margin-bottom:8px">
+              <div class="ref__label">Target Gesture Hint</div>
+              <button id="btnHintMode" class="btn btn--ghost" type="button" aria-pressed="true">Hint Mode: On</button>
+            </div>
+            <img id="refImg" class="ref__img ref__img--zoom" alt="Target gesture hint image" onerror="this.onerror=null; this.src='/static/isl_images/placeholder.svg';" />
+            <div id="refMeta" class="muted small" style="margin-top:8px"></div>
+            <div class="row row--wrap" style="margin-top:10px">
+              <button id="btnRepeat" class="btn btn--ghost" type="button">Repeat Gesture</button>
+            </div>
+          </div>
+          <div class="grid grid--2 grid--tight">
+            <div class="mini">
+              <div class="mini__label">Your Gesture</div>
+              <div id="predicted" class="mini__value">—</div>
+            </div>
+            <div class="mini">
+              <div class="mini__label">Result</div>
+              <div id="result" class="mini__value">—</div>
+            </div>
+          </div>
+          <div class="card__hr"></div>
+          <div class="mini">
+            <div class="mini__label">Suggestion</div>
+            <div id="suggestion" class="mini__value mini__value--small muted">
+              Make sure your full hand is visible and well-lit.
+            </div>
+          </div>
+          <div class="card__hr"></div>
+          <div class="grid grid--3 grid--tight">
+            <div class="mini">
+              <div class="mini__label">Score</div>
+              <div id="score" class="mini__value">0</div>
+            </div>
+            <div class="mini">
+              <div class="mini__label">Level</div>
+              <div id="level" class="mini__value">Beginner</div>
+            </div>
+            <div class="mini">
+              <div class="mini__label">Accuracy</div>
+              <div id="accuracy" class="mini__value">0%</div>
+            </div>
+          </div>
+          <div class="progress">
+            <div class="progress__bar" id="progressBar" style="width: 0%"></div>
+          </div>
+          <p class="muted small">
+            This demo uses browser-based hand tracking + a simple placeholder classifier on the server. You can swap in a real ML model later.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- MediaPipe Hands (JS) -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+
+    <script src="{{ url_for('static', filename='practice.js') }}"></script>
+  </body>
+</html>
